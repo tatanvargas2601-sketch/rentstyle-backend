@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify
 from sqlalchemy import text
+
 from app.database.database import db
 
 home_bp = Blueprint("home", __name__, url_prefix="/")
@@ -35,4 +36,7 @@ def health():
         db.session.execute(text("SELECT 1"))
         return jsonify({"status": "ok", "database": "connected"}), 200
     except Exception as exc:
-        return jsonify({"status": "error", "database": "unreachable", "detail": str(exc)}), 500
+        return (
+            jsonify({"status": "error", "database": "unreachable", "detail": str(exc)}),
+            500,
+        )

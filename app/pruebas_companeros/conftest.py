@@ -19,20 +19,26 @@ def app(monkeypatch):
     app.config.update({"TESTING": True, "SECRET_KEY": "test-secret-key-rentstyle"})
 
     with app.app_context():
-        assert str(db.engine.url).startswith("sqlite"), "Las pruebas no deben tocar MySQL"
+        assert str(db.engine.url).startswith(
+            "sqlite"
+        ), "Las pruebas no deben tocar MySQL"
         db.create_all()
-        db.session.add_all([
-            Roles(idRol=1, nombre="Administrador"),
-            Roles(idRol=2, nombre="Cliente"),
-            Roles(idRol=3, nombre="Empleado"),
-        ])
-        db.session.add(Usuarios(
-            nombre="Admin Test",
-            documento="1000000001",
-            correo="admin@rentstyle.com",
-            Contrasena=generate_password_hash("admin123"),
-            idRol=1,
-        ))
+        db.session.add_all(
+            [
+                Roles(idRol=1, nombre="Administrador"),
+                Roles(idRol=2, nombre="Cliente"),
+                Roles(idRol=3, nombre="Empleado"),
+            ]
+        )
+        db.session.add(
+            Usuarios(
+                nombre="Admin Test",
+                documento="1000000001",
+                correo="admin@rentstyle.com",
+                Contrasena=generate_password_hash("admin123"),
+                idRol=1,
+            )
+        )
         db.session.commit()
         yield app
         db.session.remove()

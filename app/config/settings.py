@@ -1,5 +1,6 @@
 import os
 from urllib.parse import urlparse
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -28,9 +29,13 @@ class Config:
     CLOUDINARY_CLOUD_NAME = os.getenv("CLOUDINARY_CLOUD_NAME", "").strip()
     CLOUDINARY_API_KEY = os.getenv("CLOUDINARY_API_KEY", "").strip()
     CLOUDINARY_API_SECRET = os.getenv("CLOUDINARY_API_SECRET", "").strip()
-    CLOUDINARY_UPLOAD_FOLDER = os.getenv("CLOUDINARY_UPLOAD_FOLDER", "RentStyle/prendas").strip()
+    CLOUDINARY_UPLOAD_FOLDER = os.getenv(
+        "CLOUDINARY_UPLOAD_FOLDER", "RentStyle/prendas"
+    ).strip()
 
-    if CLOUDINARY_URL and not (CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET):
+    if CLOUDINARY_URL and not (
+        CLOUDINARY_CLOUD_NAME and CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET
+    ):
         parsed = urlparse(CLOUDINARY_URL)
         if parsed.scheme == "cloudinary":
             CLOUDINARY_API_KEY = CLOUDINARY_API_KEY or parsed.username

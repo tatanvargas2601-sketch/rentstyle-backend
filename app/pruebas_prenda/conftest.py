@@ -13,7 +13,6 @@ from app.models.prenda import Prenda
 from app.models.roles import Roles
 from app.models.usuarios import Usuarios
 
-
 SECRET = "test-secret-key-rentstyle"
 
 
@@ -30,27 +29,52 @@ def app(monkeypatch):
     app.config.update({"TESTING": True, "SECRET_KEY": SECRET})
 
     with app.app_context():
-        assert str(db.engine.url).startswith("sqlite"), "Las pruebas no deben tocar MySQL"
+        assert str(db.engine.url).startswith(
+            "sqlite"
+        ), "Las pruebas no deben tocar MySQL"
         db.create_all()
 
-        db.session.add_all([
-            Roles(idRol=1, nombre="Administrador"),
-            Roles(idRol=2, nombre="Cliente"),
-            Roles(idRol=3, nombre="Empleado"),
-        ])
+        db.session.add_all(
+            [
+                Roles(idRol=1, nombre="Administrador"),
+                Roles(idRol=2, nombre="Cliente"),
+                Roles(idRol=3, nombre="Empleado"),
+            ]
+        )
         db.session.commit()
 
         db.session.add(Categoria(idCategoria=1, nombre="Vestidos"))
         db.session.commit()
 
-        db.session.add(Prenda(idPrenda=1, idCategoria=1, nombre_prenda="Vestido azul",
-                              color="Azul", precio_alquiler=120000))
+        db.session.add(
+            Prenda(
+                idPrenda=1,
+                idCategoria=1,
+                nombre_prenda="Vestido azul",
+                color="Azul",
+                precio_alquiler=120000,
+            )
+        )
         db.session.commit()
 
-        db.session.add_all([
-            Inventario(idInventario=1, idPrenda=1, codigo_interno="VES-001", talla="M", estado="Disponible"),
-            Inventario(idInventario=2, idPrenda=1, codigo_interno="VES-002", talla="L", estado="Reservado"),
-        ])
+        db.session.add_all(
+            [
+                Inventario(
+                    idInventario=1,
+                    idPrenda=1,
+                    codigo_interno="VES-001",
+                    talla="M",
+                    estado="Disponible",
+                ),
+                Inventario(
+                    idInventario=2,
+                    idPrenda=1,
+                    codigo_interno="VES-002",
+                    talla="L",
+                    estado="Reservado",
+                ),
+            ]
+        )
         db.session.commit()
 
         yield app

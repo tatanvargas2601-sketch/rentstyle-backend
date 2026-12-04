@@ -1,8 +1,8 @@
 import pytest
 
 from app.database.database import db
-from app.models.prenda import Prenda
 from app.models.inventario import Inventario
+from app.models.prenda import Prenda
 
 
 # INT-PRENDA-01: creación de prenda vía HTTP + persistencia en BD.

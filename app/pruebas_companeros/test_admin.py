@@ -1,12 +1,13 @@
 <<<<<<< HEAD
-import pytest
 from datetime import datetime, timedelta
 from unittest.mock import MagicMock
-import jwt as _jwt
 
+import jwt as _jwt
+import pytest
+
+from app.models import Usuarios
 from app.routes.auth_bp import normalize_role_name
 from app.routes.usuarios_bp import serialize_usuario
-from app.models import Usuarios
 from app.utils.auth_middleware import admin_required
 
 
@@ -45,18 +46,18 @@ def _token(app, rol, expira_en=timedelta(hours=1)):
 
 =======
 from datetime import datetime, timedelta
- 
+
 import jwt as _jwt
 import pytest
 from flask import Flask
- 
+
 from app.config.settings import Config
 from app.models.roles import Roles
 from app.models.usuarios import Usuarios
 from app.routes.auth_bp import normalize_role_name
 from app.routes.usuarios_bp import serialize_usuario
 from app.utils.auth_middleware import admin_required
- 
+
 SECRET = "test-secret-key-rentstyle"
  
 
