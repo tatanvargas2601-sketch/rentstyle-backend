@@ -11,8 +11,6 @@ from app.routes.usuarios_bp import normalize_password
 # Pruebas Unitarias
 
 
-
-
 # 1. Normalizar rol administrador
 def test_normalizar_rol_administrador():
     rol = "Admin"
