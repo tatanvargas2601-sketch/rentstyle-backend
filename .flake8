@@ -1,0 +1,4 @@
+[flake8]
+max-line-length = 145
+exclude = .git,__pycache__,venv,.venv,migrations,scripts
+ignore = E402,F401,F841
