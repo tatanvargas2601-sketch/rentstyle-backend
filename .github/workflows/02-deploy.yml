@@ -54,7 +54,7 @@ jobs:
         run: isort --check-only --profile black .
 
       - name: Revisar errores de estilo con flake8
-        run: flake8 . --max-line-length=100 --exclude=venv
+        run: flake8 .
 
   # ---------------------------------------------------------------
   # Job 2: pruebas unitarias con SQLite en memoria.
