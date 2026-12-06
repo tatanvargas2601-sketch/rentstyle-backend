@@ -23,10 +23,12 @@ def _admin_headers(app):
 def test_reporte_trimestral_sin_datos_no_se_descarga(client, app):
     with app.app_context():
         old_date = datetime(2000, 1, 1)
-        db.session.query(Usuarios).update({
-            Usuarios.created_at: old_date,
-            Usuarios.updated_at: old_date,
-        })
+        db.session.query(Usuarios).update(
+            {
+                Usuarios.created_at: old_date,
+                Usuarios.updated_at: old_date,
+            }
+        )
         db.session.query(AuditEvent).delete()
         db.session.commit()
 
@@ -42,13 +44,15 @@ def test_reporte_trimestral_sin_datos_no_se_descarga(client, app):
 def test_reporte_trimestral_con_eventos_se_descarga(client, app):
     current_year = datetime.utcnow().year
     with app.app_context():
-        db.session.add(AuditEvent(
-            entity_type="Reserva",
-            entity_id="1",
-            action="create",
-            occurred_at=datetime(current_year, 1, 15),
-            changes={"after": {"estado": "Pendiente"}},
-        ))
+        db.session.add(
+            AuditEvent(
+                entity_type="Reserva",
+                entity_id="1",
+                action="create",
+                occurred_at=datetime(current_year, 1, 15),
+                changes={"after": {"estado": "Pendiente"}},
+            )
+        )
         db.session.commit()
 
     response = client.get(
@@ -57,7 +61,10 @@ def test_reporte_trimestral_con_eventos_se_descarga(client, app):
     )
 
     assert response.status_code == 200
-    assert response.mimetype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    assert (
+        response.mimetype
+        == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
 
 
 def test_reporte_trimestral_solo_catalogo_y_usuarios_no_se_descarga(client, app):
@@ -83,15 +90,19 @@ def test_reporte_trimestral_solo_catalogo_y_usuarios_no_se_descarga(client, app)
     for quarter, month in ((2, 4), (4, 10)):
         period_date = datetime(current_year, month, 15)
         with app.app_context():
-            db.session.query(Usuarios).update({
-                Usuarios.created_at: period_date,
-                Usuarios.updated_at: period_date,
-            })
-            db.session.add(PrendaImagen(
-                idPrenda=product_id,
-                filename=f"prueba-trimestral-t{quarter}.jpg",
-                created_at=period_date,
-            ))
+            db.session.query(Usuarios).update(
+                {
+                    Usuarios.created_at: period_date,
+                    Usuarios.updated_at: period_date,
+                }
+            )
+            db.session.add(
+                PrendaImagen(
+                    idPrenda=product_id,
+                    filename=f"prueba-trimestral-t{quarter}.jpg",
+                    created_at=period_date,
+                )
+            )
             db.session.commit()
             db.session.query(AuditEvent).delete()
             db.session.commit()
@@ -112,17 +123,19 @@ def test_reporte_trimestral_con_reserva_completa_se_descarga(client, app):
     with app.app_context():
         admin = Usuarios.query.first()
         db.session.query(AuditEvent).delete()
-        db.session.add(Reserva(
-            id_cliente=admin.idUsuario,
-            id_administrador=admin.idUsuario,
-            fecha_reserva=period_date.date(),
-            fecha_evento=period_date.date(),
-            fecha_inicio=period_date.date(),
-            fecha_fin=period_date.date(),
-            estado="Pendiente",
-            created_at=period_date,
-            updated_at=period_date,
-        ))
+        db.session.add(
+            Reserva(
+                id_cliente=admin.idUsuario,
+                id_administrador=admin.idUsuario,
+                fecha_reserva=period_date.date(),
+                fecha_evento=period_date.date(),
+                fecha_inicio=period_date.date(),
+                fecha_fin=period_date.date(),
+                estado="Pendiente",
+                created_at=period_date,
+                updated_at=period_date,
+            )
+        )
         db.session.commit()
         db.session.query(AuditEvent).delete()
         db.session.commit()
@@ -133,7 +146,10 @@ def test_reporte_trimestral_con_reserva_completa_se_descarga(client, app):
     )
 
     assert response.status_code == 200
-    assert response.mimetype == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    assert (
+        response.mimetype
+        == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
 
 
 def test_reporte_trimestral_con_reserva_incompleta_no_se_descarga(client, app):
@@ -156,9 +172,11 @@ def test_reporte_trimestral_con_reserva_incompleta_no_se_descarga(client, app):
         )
         db.session.add(reserva)
         db.session.commit()
-        db.session.query(Reserva).filter_by(idReserva=reserva.idReserva).update({
-            Reserva.estado: None,
-        })
+        db.session.query(Reserva).filter_by(idReserva=reserva.idReserva).update(
+            {
+                Reserva.estado: None,
+            }
+        )
         db.session.commit()
         db.session.query(AuditEvent).delete()
         db.session.commit()
@@ -193,10 +211,14 @@ def test_formulario_registra_validacion_fallida_sin_guardar_valores(client, app)
 
     assert response.status_code == 400
     with app.app_context():
-        event = AuditEvent.query.filter_by(
-            entity_type="roles.create_rol",
-            action="invalid",
-        ).order_by(AuditEvent.idAuditEvent.desc()).first()
+        event = (
+            AuditEvent.query.filter_by(
+                entity_type="roles.create_rol",
+                action="invalid",
+            )
+            .order_by(AuditEvent.idAuditEvent.desc())
+            .first()
+        )
         assert event is not None
         assert event.changes["submitted_fields"] == ["campo_extra"]
         assert event.changes["missing_fields"] == ["nombre"]
@@ -212,10 +234,14 @@ def test_formulario_registra_operacion_exitosa(client, app):
 
     assert response.status_code == 201
     with app.app_context():
-        event = AuditEvent.query.filter_by(
-            entity_type="Roles",
-            action="create",
-        ).order_by(AuditEvent.idAuditEvent.desc()).first()
+        event = (
+            AuditEvent.query.filter_by(
+                entity_type="Roles",
+                action="create",
+            )
+            .order_by(AuditEvent.idAuditEvent.desc())
+            .first()
+        )
         assert event is not None
         assert event.changes["after"]["nombre"] == "Rol de demostración"
 
@@ -225,9 +251,13 @@ def test_login_registra_campos_faltantes(client, app):
 
     assert response.status_code == 400
     with app.app_context():
-        event = AuditEvent.query.filter_by(
-            entity_type="auth.login",
-            action="invalid",
-        ).order_by(AuditEvent.idAuditEvent.desc()).first()
+        event = (
+            AuditEvent.query.filter_by(
+                entity_type="auth.login",
+                action="invalid",
+            )
+            .order_by(AuditEvent.idAuditEvent.desc())
+            .first()
+        )
         assert event is not None
         assert event.changes["missing_fields"] == ["Contrasena"]

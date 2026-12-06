@@ -1,20 +1,14 @@
-import jwt
 import re
+
+import jwt
 import pytest
-
-#Pruebas Unitarias
-
 from werkzeug.security import check_password_hash
-from app.routes.auth_bp import (
-    normalize_role_name,
-    is_sha256_hash,
-    hash_password
-)
 
-from app.routes.usuarios_bp import (
-    normalize_password,
-    is_sha256_hash as users_is_sha256_hash
-)
+from app.routes.auth_bp import hash_password, is_sha256_hash, normalize_role_name
+from app.routes.usuarios_bp import is_sha256_hash as users_is_sha256_hash
+from app.routes.usuarios_bp import normalize_password
+
+# Pruebas Unitarias
 
 
 # 1. Normalizar rol administrador
@@ -65,15 +59,18 @@ def test_validar_rol_nulo():
 
 
 # 6. Validar diferentes nombres de roles
-@pytest.mark.parametrize("rol,esperado", [
-    ("Admin", "admin"),
-    ("ADMIN", "admin"),
-    ("Administrador", "admin"),
-    ("Empleado", "empleado"),
-    ("EMPLEADO", "empleado"),
-    ("Cliente", "user"),
-    ("Usuario", "user")
-])
+@pytest.mark.parametrize(
+    "rol,esperado",
+    [
+        ("Admin", "admin"),
+        ("ADMIN", "admin"),
+        ("Administrador", "admin"),
+        ("Empleado", "empleado"),
+        ("EMPLEADO", "empleado"),
+        ("Cliente", "user"),
+        ("Usuario", "user"),
+    ],
+)
 def test_validar_diferentes_nombres_de_roles(rol, esperado):
     resultado = normalize_role_name(rol)
 
@@ -158,8 +155,9 @@ def test_validar_contrasena_nula():
     resultado = normalize_password(contraseña)
 
     assert resultado is None
-    
-#Pruebas de Integración
+
+
+# Pruebas de Integración
 
 from app.database.database import db
 from app.models.inventario import Inventario
@@ -209,7 +207,9 @@ def test_integracion_empleado_crea_cliente(client, app, headers_empleado):
 
 
 # INT-EMP-03: petición PUT + actualización del inventario + persistencia en BD.
-def test_integracion_empleado_actualiza_estado_inventario(client, app, headers_empleado):
+def test_integracion_empleado_actualiza_estado_inventario(
+    client, app, headers_empleado
+):
     response = client.put(
         "/api/inventario/1",
         json={"estado": "Reparacion"},

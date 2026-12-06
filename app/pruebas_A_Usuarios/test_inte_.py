@@ -6,21 +6,24 @@ Estándar: Caja Gris / Integración API REST + Base de Datos
 """
 
 import pytest
+from werkzeug.security import generate_password_hash
+
 from app import create_app
 from app.database.database import db
 from app.models.roles import Roles
 from app.models.usuarios import Usuarios
-from werkzeug.security import generate_password_hash
 
 
 @pytest.fixture
 def app():
     app = create_app()
-    app.config.update({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "SECRET_KEY": "test-secret-key-rentstyle",
-    })
+    app.config.update(
+        {
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "SECRET_KEY": "test-secret-key-rentstyle",
+        }
+    )
     with app.app_context():
         db.create_all()
         # Sembrar rol Cliente necesario para el registro público
@@ -47,7 +50,7 @@ def test_int01_registro_y_persistencia(client, app):
         "nombre": "Sofia Martinez",
         "documento": "1030405060",
         "correo": "Sofia@Test.com",  # Con mayúsculas para probar normalización
-        "Contrasena": "Pass1234!"
+        "Contrasena": "Pass1234!",
     }
 
     # Act 1: Enviar solicitud de registro
@@ -61,7 +64,7 @@ def test_int01_registro_y_persistencia(client, app):
 
     # Act 2: Intentar registrar el mismo documento nuevamente (Prueba de duplicados)
     response_dup = client.post("/api/usuarios", json=payload)
-    
+
     # Assert 2: Verificar rechazo 400 por duplicidad de documento en la BD
     assert response_dup.status_code == 400
     assert "El documento ya está registrado" in response_dup.get_json()["message"]
@@ -78,16 +81,13 @@ def test_int02_login_exitoso_genera_jwt(client, app):
             documento="1040506070",
             correo="andres@test.com",
             Contrasena=generate_password_hash("Secreto123!"),
-            idRol=2
+            idRol=2,
         )
         db.session.add(usuario)
         db.session.commit()
 
     # Arrange: Credenciales correctas para el login
-    credenciales = {
-        "correo": "andres@test.com",
-        "Contrasena": "Secreto123!"
-    }
+    credenciales = {"correo": "andres@test.com", "Contrasena": "Secreto123!"}
 
     # Act: Enviar petición POST al login
     response = client.post("/api/login", json=credenciales)
@@ -104,10 +104,7 @@ def test_int02_login_exitoso_genera_jwt(client, app):
 # ==============================================================================
 def test_int03_login_credenciales_incorrectas(client):
     # Arrange: Credenciales erróneas
-    credenciales = {
-        "correo": "inexistente@test.com",
-        "Contrasena": "ClaveFalsa"
-    }
+    credenciales = {"correo": "inexistente@test.com", "Contrasena": "ClaveFalsa"}
 
     # Act: Enviar petición de login
     response = client.post("/api/login", json=credenciales)
@@ -129,18 +126,18 @@ def test_int04_verificacion_token_jwt(client, app):
             documento="1050607080",
             correo="lucia@test.com",
             Contrasena=generate_password_hash("Lucia123!"),
-            idRol=2
+            idRol=2,
         )
         db.session.add(usuario)
         db.session.commit()
-        
+
         from app.routes.auth_bp import generate_token
+
         token = generate_token(usuario)
 
     # Act: Enviar token en los Headers de la petición GET
     response = client.get(
-        "/api/verify-token",
-        headers={"Authorization": f"Bearer {token}"}
+        "/api/verify-token", headers={"Authorization": f"Bearer {token}"}
     )
     body = response.get_json()
 

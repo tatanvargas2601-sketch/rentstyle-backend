@@ -1,23 +1,30 @@
 import os
 import shutil
 import sys
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 from app import create_app
 from app.database.database import db
-from app.models.prenda_imagen import PrendaImagen
 from app.models.prenda import Prenda
+from app.models.prenda_imagen import PrendaImagen
 
-FRONTEND_ASSETS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'RENTSTYLE-FRONT-EDN', 'src', 'assets'))
-UPLOADS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'app', 'static', 'uploads', 'prendas'))
+FRONTEND_ASSETS_DIR = os.path.abspath(
+    os.path.join(
+        os.path.dirname(__file__), "..", "..", "RENTSTYLE-FRONT-EDN", "src", "assets"
+    )
+)
+UPLOADS_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "app", "static", "uploads", "prendas")
+)
 
 PRODUCT_IMAGE_MAP = {
-    1: 'vestidoverde.jpg',
-    2: 'vestidonregro.jpg',
-    3: 'vestidoazul.png',
-    4: 'vestidorojo.png',
-    5: 'vestidodorado.png',
+    1: "vestidoverde.jpg",
+    2: "vestidonregro.jpg",
+    3: "vestidoazul.png",
+    4: "vestidorojo.png",
+    5: "vestidodorado.png",
 }
 
 
@@ -46,7 +53,9 @@ def main():
                 continue
 
             if prenda.imagenes:
-                print(f"[SKIP] Prenda {prenda_id} ya tiene {len(prenda.imagenes)} imagen(es)")
+                print(
+                    f"[SKIP] Prenda {prenda_id} ya tiene {len(prenda.imagenes)} imagen(es)"
+                )
                 continue
 
             try:
@@ -63,5 +72,5 @@ def main():
         print("Seed terminado.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

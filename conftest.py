@@ -1,33 +1,38 @@
 import os
+
 os.environ["CLOUDINARY_URL"] = "cloudinary://test_key:test_secret@test_cloud"
 os.environ["SECRET_KEY"] = "test-secret-key-rentstyle"
 
 from app.config.settings import Config
+
 Config.SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
-import pytest
 from datetime import datetime, timedelta
+
+import pytest
 from werkzeug.security import generate_password_hash
 
 from app import create_app
 from app.database.database import db
-from app.models.roles import Roles
-from app.models.usuarios import Usuarios
 from app.models.categoria import Categoria
-from app.models.prenda import Prenda
 from app.models.inventario import Inventario
 from app.models.lote import Lote
+from app.models.prenda import Prenda
+from app.models.roles import Roles
+from app.models.usuarios import Usuarios
 
 
 @pytest.fixture
 def app():
     app = create_app()
-    app.config.update({
-        "TESTING": True,
-        "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
-        "SECRET_KEY": "test-secret-key-rentstyle",
-        "CLOUDINARY_URL": "cloudinary://test_key:test_secret@test_cloud",
-    })
+    app.config.update(
+        {
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "SECRET_KEY": "test-secret-key-rentstyle",
+            "CLOUDINARY_URL": "cloudinary://test_key:test_secret@test_cloud",
+        }
+    )
     with app.app_context():
         db.create_all()
         rol_admin = Roles(idRol=1, nombre="Administrador")

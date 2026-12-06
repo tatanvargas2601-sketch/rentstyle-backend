@@ -1,15 +1,17 @@
-from app.database.database import db
 from datetime import datetime
 
+from app.database.database import db
+
+
 class PrendaImagen(db.Model):
-    __tablename__ = 'PrendaImagen'
+    __tablename__ = "PrendaImagen"
 
     idImagen = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    idPrenda = db.Column(db.Integer, db.ForeignKey('Prenda.idPrenda'), nullable=False)
+    idPrenda = db.Column(db.Integer, db.ForeignKey("Prenda.idPrenda"), nullable=False)
     filename = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
-    prenda = db.relationship('Prenda', back_populates='imagenes')
+    prenda = db.relationship("Prenda", back_populates="imagenes")
 
     def save(self):
         db.session.add(self)

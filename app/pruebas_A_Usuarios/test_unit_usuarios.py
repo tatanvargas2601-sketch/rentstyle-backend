@@ -1,6 +1,7 @@
-import pytest
-import jwt
 from datetime import datetime, timedelta
+
+import jwt
+import pytest
 from werkzeug.security import generate_password_hash
 
 from app import create_app
@@ -8,7 +9,7 @@ from app.config.settings import Config
 from app.database.database import db
 from app.models.roles import Roles
 from app.models.usuarios import Usuarios
-from app.routes.auth_bp import normalize_role_name, generate_token
+from app.routes.auth_bp import generate_token, normalize_role_name
 from app.routes.usuarios_bp import serialize_usuario
 from app.utils.auth_middleware import admin_required
 
@@ -21,12 +22,16 @@ def app(monkeypatch):
     monkeypatch.setattr(Config, "CLOUDINARY_API_KEY", "123456")
     monkeypatch.setattr(Config, "CLOUDINARY_API_SECRET", "secreto-de-prueba")
     app = create_app()
-    app.config.update({
-        "TESTING": True,
-        "SECRET_KEY": "test-secret-key-rentstyle",
-    })
+    app.config.update(
+        {
+            "TESTING": True,
+            "SECRET_KEY": "test-secret-key-rentstyle",
+        }
+    )
     with app.app_context():
-        assert str(db.engine.url).startswith("sqlite"), "Las pruebas no deben tocar MySQL"
+        assert str(db.engine.url).startswith(
+            "sqlite"
+        ), "Las pruebas no deben tocar MySQL"
         db.create_all()
         rol_admin = Roles(idRol=1, nombre="Administrador")
         rol_cliente = Roles(idRol=2, nombre="Cliente")
@@ -61,17 +66,20 @@ def client(app):
 
 
 # UNIT-01: Normalización de nombres de rol
-@pytest.mark.parametrize("entrada,esperado", [
-    ("admin", "admin"),
-    ("  ADMIN ", "admin"),
-    ("Administrador", "admin"),
-    ("empleado", "empleado"),
-    ("  Empleado  ", "empleado"),
-    ("cliente", "user"),
-    ("", "user"),
-    (None, "user"),
-    (123, "user"),
-])
+@pytest.mark.parametrize(
+    "entrada,esperado",
+    [
+        ("admin", "admin"),
+        ("  ADMIN ", "admin"),
+        ("Administrador", "admin"),
+        ("empleado", "empleado"),
+        ("  Empleado  ", "empleado"),
+        ("cliente", "user"),
+        ("", "user"),
+        (None, "user"),
+        (123, "user"),
+    ],
+)
 def test_unit01_normalize_role_name(entrada, esperado):
     # Arrange & Act
     resultado = normalize_role_name(entrada)
@@ -97,7 +105,7 @@ def test_unit03_crear_usuario_campos_requeridos(client):
         "nombre": "Carlos Ruiz",
         "documento": "   ",  # Vacío con espacios
         "correo": "carlos@test.com",
-        "Contrasena": "Password123!"
+        "Contrasena": "Password123!",
     }
     # Act
     response = client.post("/api/usuarios", json=payload)
@@ -114,7 +122,7 @@ def test_unit04_crear_usuario_rechaza_duplicados(client):
         "nombre": "Otro Juan",
         "documento": "9999999999",
         "correo": "  JUAN@TEST.COM ",
-        "Contrasena": "Password123!"
+        "Contrasena": "Password123!",
     }
     # Act
     res_correo = client.post("/api/usuarios", json=payload_correo_dup)
@@ -131,13 +139,16 @@ def test_unit05_crear_usuario_rechaza_hash_sha256(client):
         "nombre": "Ana Gomez",
         "documento": "1099887766",
         "correo": "ana@test.com",
-        "Contrasena": fake_sha256
+        "Contrasena": fake_sha256,
     }
     # Act
     response = client.post("/api/usuarios", json=payload)
     # Assert
     assert response.status_code == 400
-    assert "La contraseña debe ser texto plano, no el hash" in response.get_json()["message"]
+    assert (
+        "La contraseña debe ser texto plano, no el hash"
+        in response.get_json()["message"]
+    )
 
 
 # UNIT-06: Asignación forzada de rol Cliente en registro público sin token de Admin
@@ -148,7 +159,7 @@ def test_unit06_registro_publico_fuerza_rol_cliente(client):
         "documento": "5555555555",
         "correo": "intruso@test.com",
         "Contrasena": "Password123!",
-        "idRol": 1
+        "idRol": 1,
     }
     # Act
     response = client.post("/api/usuarios", json=payload)
@@ -168,7 +179,10 @@ def test_unit07_actualizar_usuario_bloquea_escalada_rol_sin_token(client, app):
     # Arrange & Act: Petición PUT sin token intentando pasar a idRol=1 (Admin)
     response = client.put(f"/api/usuarios/{user_id}", json={"idRol": 1})
 
-    assert response.status_code in (401, 403), "Se permitió cambiar el rol sin token de administrador"
+    assert response.status_code in (
+        401,
+        403,
+    ), "Se permitió cambiar el rol sin token de administrador"
     with app.app_context():
         assert Usuarios.query.get(user_id).idRol == 2
 
@@ -181,7 +195,9 @@ def test_unit08_generate_and_verify_token(client, app):
         token = generate_token(cliente)
 
     # Act
-    response = client.get("/api/verify-token", headers={"Authorization": "Bearer " + token})
+    response = client.get(
+        "/api/verify-token", headers={"Authorization": "Bearer " + token}
+    )
     body = response.get_json()
 
     # Assert
@@ -205,11 +221,17 @@ def test_unit09_admin_required_sin_token_y_expirado(app):
     # Caso B: Token expirado hace 1 hora
     with app.app_context():
         expired_token = jwt.encode(
-            {"idUsuario": 1, "rol": "admin", "exp": datetime.utcnow() - timedelta(hours=1)},
+            {
+                "idUsuario": 1,
+                "rol": "admin",
+                "exp": datetime.utcnow() - timedelta(hours=1),
+            },
             app.config["SECRET_KEY"],
             algorithm="HS256",
         )
-    with app.test_request_context("/ruta-protegida", headers={"Authorization": "Bearer " + expired_token}):
+    with app.test_request_context(
+        "/ruta-protegida", headers={"Authorization": "Bearer " + expired_token}
+    ):
         res_exp, status_exp = dummy_view()
         assert status_exp == 401
         assert "Sesión expirada" in res_exp.get_json()["message"]
@@ -222,22 +244,38 @@ def test_unit10_admin_required_control_de_roles(app):
         return ("ok", 200)
 
     with app.app_context():
-        token_user = jwt.encode({"idUsuario": 2, "rol": "user"}, app.config["SECRET_KEY"], algorithm="HS256")
-        token_emp = jwt.encode({"idUsuario": 3, "rol": "empleado"}, app.config["SECRET_KEY"], algorithm="HS256")
-        token_adm = jwt.encode({"idUsuario": 1, "rol": "admin"}, app.config["SECRET_KEY"], algorithm="HS256")
+        token_user = jwt.encode(
+            {"idUsuario": 2, "rol": "user"}, app.config["SECRET_KEY"], algorithm="HS256"
+        )
+        token_emp = jwt.encode(
+            {"idUsuario": 3, "rol": "empleado"},
+            app.config["SECRET_KEY"],
+            algorithm="HS256",
+        )
+        token_adm = jwt.encode(
+            {"idUsuario": 1, "rol": "admin"},
+            app.config["SECRET_KEY"],
+            algorithm="HS256",
+        )
 
     # Cliente -> 403
-    with app.test_request_context("/admin", headers={"Authorization": "Bearer " + token_user}):
+    with app.test_request_context(
+        "/admin", headers={"Authorization": "Bearer " + token_user}
+    ):
         _, status_user = dummy_view()
         assert status_user == 403
 
     # Empleado -> 403
-    with app.test_request_context("/admin", headers={"Authorization": "Bearer " + token_emp}):
+    with app.test_request_context(
+        "/admin", headers={"Authorization": "Bearer " + token_emp}
+    ):
         _, status_emp = dummy_view()
         assert status_emp == 403
 
     # Admin -> 200
-    with app.test_request_context("/admin", headers={"Authorization": "Bearer " + token_adm}):
+    with app.test_request_context(
+        "/admin", headers={"Authorization": "Bearer " + token_adm}
+    ):
         res_adm, status_adm = dummy_view()
         assert status_adm == 200
         assert res_adm == "ok"

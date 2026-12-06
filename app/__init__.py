@@ -1,9 +1,11 @@
 from flask import Flask
-from flask_migrate import Migrate
 from flask_cors import CORS
+from flask_migrate import Migrate
+
 from app.config.settings import Config
 from app.database.database import db
 from app.utils.cloudinary_utils import init_cloudinary
+
 
 def create_app():
     app = Flask(__name__)
@@ -27,26 +29,38 @@ def create_app():
     Migrate(app, db)
 
     from app.models import (
-        Roles, Categoria, Usuarios, Prenda, Inventario,
-        Reserva, Detalle_Reserva, Comprobante, Cita, AuditEvent
+        AuditEvent,
+        Categoria,
+        Cita,
+        Comprobante,
+        Detalle_Reserva,
+        Inventario,
+        Prenda,
+        Reserva,
+        Roles,
+        Usuarios,
     )
-    from app.models.audit_event import record_validation_failure, register_audit_listeners
+    from app.models.audit_event import (
+        record_validation_failure,
+        register_audit_listeners,
+    )
+
     register_audit_listeners()
     app.after_request(record_validation_failure)
-    
+
     # Registrar Blueprints
-    from app.routes.home_bp import home_bp
-    from app.routes.roles_bp import roles_bp
-    from app.routes.usuarios_bp import usuarios_bp
-    from app.routes.prendas_bp import prendas_bp
-    from app.routes.reservas_bp import reservas_bp
-    from app.routes.categorias_bp import categorias_bp
-    from app.routes.inventario_bp import inventario_bp
     from app.routes.auth_bp import auth_bp
+    from app.routes.categorias_bp import categorias_bp
     from app.routes.citas_bp import citas_bp
     from app.routes.comprobantes_bp import comprobantes_bp
+    from app.routes.home_bp import home_bp
+    from app.routes.inventario_bp import inventario_bp
     from app.routes.lotes_bp import lotes_bp
+    from app.routes.prendas_bp import prendas_bp
     from app.routes.reports_bp import reports_bp
+    from app.routes.reservas_bp import reservas_bp
+    from app.routes.roles_bp import roles_bp
+    from app.routes.usuarios_bp import usuarios_bp
 
     app.register_blueprint(home_bp)
     app.register_blueprint(roles_bp)
