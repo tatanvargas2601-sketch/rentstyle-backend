@@ -17,9 +17,7 @@ depends_on = None
 
 
 def upgrade():
-    op.add_column(
-        "Categoria", sa.Column("notas", sa.String(length=255), nullable=True)
-    )
+    op.add_column("Categoria", sa.Column("notas", sa.String(length=255), nullable=True))
 
 
 def downgrade():
