@@ -192,7 +192,8 @@ jobs:
           cd "$APP_DIR/app"
 
           # Cargar variables de la app (.env es de root, por eso sudo)
-          set -a; source <(sudo cat "$APP_DIR/.env"); set +a
+          set -a; source <(sudo -n cat "$APP_DIR/.env"); set +a
+          export FLASK_SKIP_DOTENV=1
           FLASK="$APP_DIR/venv/bin/flask"
           PY="$APP_DIR/venv/bin/python"
 
