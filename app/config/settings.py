@@ -1,8 +1,6 @@
 import os
 from urllib.parse import urlparse
 
-
-import os
 from dotenv import find_dotenv, load_dotenv
 
 _dotenv_path = find_dotenv(usecwd=True)
