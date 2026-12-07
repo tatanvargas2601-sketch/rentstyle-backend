@@ -6,6 +6,7 @@ class Categoria(db.Model):
 
     idCategoria = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nombre = db.Column(db.String(50), nullable=False, unique=True)
+    notas = db.Column(db.String(255), nullable=True)
 
     # Relaciones
     prendas = db.relationship("Prenda", back_populates="categoria")
